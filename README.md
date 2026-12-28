@@ -20,6 +20,11 @@ flutter run --dart-define=API_BASE_URL=https://你的網址
 
 keystore 與密碼不提交、放在倉庫外並另外備份。上架使用 Play App Signing。
 
+上架版（AAB）：在倉庫 Settings → Secrets and variables → Actions 加兩個 secret，再到 Actions 手動執行 `aab`。
+
+- `ANDROID_KEYSTORE_BASE64`：PKCS12 keystore（別名 `upload`）的 base64
+- `ANDROID_KEYSTORE_PASSWORD`：keystore 密碼
+
 ## 授權
 
 程式碼採 MIT 授權。「VenGame」、「jovenven」名稱與 Logo 不在授權範圍內，未經同意不得使用。

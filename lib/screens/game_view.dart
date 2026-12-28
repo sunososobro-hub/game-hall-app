@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../api.dart';
+import '../hidden.dart';
 import '../models/game.dart';
 import '../widgets/report_sheet.dart';
 
@@ -61,6 +62,23 @@ class _GameViewScreenState extends State<GameViewScreen> {
     messenger.showSnackBar(SnackBar(content: Text(ok ? '已收到檢舉' : '送出失敗，請稍後再試')));
   }
 
+  Future<void> _hide() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('隱藏這個遊戲？'),
+        content: const Text('清單不會再顯示它，可以從清單右上角全部取消。'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('取消')),
+          TextButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('隱藏')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await HiddenGames.add(widget.game.id);
+    if (mounted) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
@@ -82,7 +100,12 @@ class _GameViewScreenState extends State<GameViewScreen> {
               Positioned(
                 right: 4,
                 top: 4,
-                child: IconButton.filledTonal(tooltip: '檢舉', icon: const Icon(Icons.flag), onPressed: _report),
+                child: Row(
+                  children: [
+                    IconButton.filledTonal(tooltip: '隱藏', icon: const Icon(Icons.visibility_off), onPressed: _hide),
+                    IconButton.filledTonal(tooltip: '檢舉', icon: const Icon(Icons.flag), onPressed: _report),
+                  ],
+                ),
               ),
             ],
           ),

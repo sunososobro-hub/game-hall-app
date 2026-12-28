@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../config.dart';
+import '../hidden.dart';
 import '../models/game.dart';
 import '../widgets/game_card.dart';
 import 'game_view.dart';
@@ -18,6 +19,23 @@ class GameListScreen extends StatefulWidget {
 class _GameListScreenState extends State<GameListScreen> {
   late Future<List<Game>> _games = widget.api.games();
   String? _category;
+  Set<String> _hidden = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHidden();
+  }
+
+  Future<void> _loadHidden() async {
+    final hidden = await HiddenGames.load();
+    if (mounted) setState(() => _hidden = hidden);
+  }
+
+  Future<void> _unhideAll() async {
+    await HiddenGames.clear();
+    await _loadHidden();
+  }
 
   Future<void> _reload() async {
     final next = widget.api.games();
@@ -27,9 +45,10 @@ class _GameListScreenState extends State<GameListScreen> {
     await next.then<void>((_) {}, onError: (_) {});
   }
 
-  void _open(Game game) {
+  Future<void> _open(Game game) async {
     widget.api.click(game.id);
-    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GameViewScreen(api: widget.api, game: game)));
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GameViewScreen(api: widget.api, game: game)));
+    await _loadHidden();
   }
 
   Widget _chip(String label, String? value) => Padding(
@@ -43,7 +62,12 @@ class _GameListScreenState extends State<GameListScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('VenGame')),
+        appBar: AppBar(
+          title: const Text('VenGame'),
+          actions: [
+            if (_hidden.isNotEmpty) TextButton(onPressed: _unhideAll, child: const Text('取消隱藏')),
+          ],
+        ),
         body: Column(
           children: [
             SingleChildScrollView(
@@ -63,7 +87,7 @@ class _GameListScreenState extends State<GameListScreen> {
                   }
                   final games = [
                     for (final game in snapshot.data!)
-                      if (_category == null || game.category == _category) game,
+                      if (!_hidden.contains(game.id) && (_category == null || game.category == _category)) game,
                   ];
                   return RefreshIndicator(
                     onRefresh: _reload,

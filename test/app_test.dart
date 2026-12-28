@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vengame/api.dart';
 import 'package:vengame/main.dart';
 
@@ -19,6 +20,8 @@ Api fakeApi() => Api(
     );
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   test('只允許遊戲自己的 https 網域', () async {
     final game = (await fakeApi().games()).single;
     expect(game.allows(Uri.parse('https://a.example/level2')), isTrue);
@@ -35,5 +38,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('方塊'), findsNothing);
     expect(find.text('目前沒有遊戲'), findsOneWidget);
+  });
+
+  testWidgets('隱藏的遊戲不出現，可以取消', (tester) async {
+    SharedPreferences.setMockInitialValues({'hidden_games': ['1']});
+    await tester.pumpWidget(VenGameApp(api: fakeApi()));
+    await tester.pumpAndSettle();
+    expect(find.text('方塊'), findsNothing);
+    await tester.tap(find.text('取消隱藏'));
+    await tester.pumpAndSettle();
+    expect(find.text('方塊'), findsOneWidget);
   });
 }
