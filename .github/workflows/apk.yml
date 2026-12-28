@@ -23,7 +23,7 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       # 試裝版：用 CI 臨時的 debug 簽章，不可上架
-      - run: flutter build apk --release
+      - run: flutter build apk --release --target-platform android-arm64 --build-number ${{ github.run_number }}
       - name: 發佈試裝版
         env:
           GH_TOKEN: ${{ github.token }}
