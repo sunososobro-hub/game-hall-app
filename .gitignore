@@ -10,3 +10,9 @@ build/
 *.keystore
 key.properties
 *service-account*.json
+# 由 tool/setup_android.sh 產生
+android/
+pubspec.lock
+.metadata
+*.iml
+.idea/
