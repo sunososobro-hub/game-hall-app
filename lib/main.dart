@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'config.dart';
 import 'screens/game_list.dart';
+import 'theme.dart';
 
 void main() => runApp(VenGameApp(api: Api(apiBaseUrl)));
 
@@ -14,8 +15,7 @@ class VenGameApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'VenGame',
-        theme: ThemeData(colorSchemeSeed: Colors.deepPurple),
-        darkTheme: ThemeData(colorSchemeSeed: Colors.deepPurple, brightness: Brightness.dark),
+        theme: appTheme,
         home: GameListScreen(api: api),
       );
 }

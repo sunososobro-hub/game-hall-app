@@ -27,6 +27,9 @@ class Game {
         cover: base.resolve(json['cover'] as String),
       );
 
+  /// 沒有封面的遊戲，伺服器會給共用的預設圖。
+  bool get hasOwnCover => cover.path != '/covers/default.png';
+
   /// 只允許停留在遊戲自己的 https 網域。
   bool allows(Uri target) => target.scheme == 'https' && target.host == url.host;
 }
