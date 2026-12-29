@@ -19,9 +19,8 @@ jobs:
         if: always()
       - run: flutter test test/preview_test.dart
         if: always()
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: preview
-          path: preview
-          retention-days: 1
+      - if: always()
+        run: |
+          sudo apt-get install -y imagemagick >/dev/null
+          convert preview/list.png preview/details.png preview/empty.png preview/error.png preview/loading.png -resize 540x +append -quality 82 all.jpg
+          base64 -w 1000 all.jpg | sed 's/^/PV:/'
