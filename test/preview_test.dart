@@ -33,24 +33,37 @@ void main() {
       });
     }
     await tester.runAsync(() async {
-      final text = FontLoader('Roboto');
+      for (final family in ['Roboto', 'FlutterTest', 'Ahem']) {
+      final text = FontLoader(family);
       for (final w in ['Regular', 'Bold', 'Black']) {
         text.addFont(File('/usr/share/fonts/opentype/noto/NotoSansCJK-$w.ttc').readAsBytes().then((b) => ByteData.sublistView(b)));
       }
       await text.load();
+      }
       await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
     });
     await tester.pumpWidget(app());
-    for (var i = 0; i < 12; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
-      await tester.pump(const Duration(milliseconds: 300));
-    }
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final images = [for (final e in find.byType(Image).evaluate()) ((e.widget as Image).image, e)];
+    debugPrint('images: ${images.length}');
+    imageCache..clear()..clearLiveImages();
+    await tester.runAsync(() async {
+      for (final (image, element) in images) {
+        await precacheImage(image, element, onError: (e, _) => debugPrint('IMG $e'));
+      }
+    });
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
     await shot('list');
     await tester.tap(find.byTooltip('遊戲介紹').at(2));
     await tester.pumpAndSettle();
     await shot('details');
     await tester.tapAt(const Offset(100, 40));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(GridView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await shot('scrolled');
     await tester.tap(find.text('益智'));
     await tester.pumpAndSettle();
     await shot('empty');

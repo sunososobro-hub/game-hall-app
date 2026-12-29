@@ -238,11 +238,11 @@ class _DrawnArt extends StatelessWidget {
           Positioned(right: -44, bottom: -40, child: _circle(156, 40)),
           Positioned(right: 10, top: 16, child: _circle(16, 60)),
           Positioned(
-            right: -14,
-            bottom: 14,
+            right: -10,
+            bottom: 8,
             child: Transform.rotate(
               angle: -math.pi / 12,
-              child: Icon(icon, size: 92, color: Colors.white.withAlpha(215)),
+              child: Icon(icon, size: 76, color: Colors.white.withAlpha(215)),
             ),
           ),
         ],

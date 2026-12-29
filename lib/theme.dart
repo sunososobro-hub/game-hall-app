@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+const _violet = Color(0xFF6C4DFF);
 const _ink = Color(0xFF1E1B2E);
 const _background = Color(0xFFF7F7FC);
 
 final appTheme = _build();
 
 ThemeData _build() {
-  final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF6C4DFF)).copyWith(
+  final scheme = ColorScheme.fromSeed(seedColor: _violet).copyWith(
+    primary: _violet,
     surface: _background,
     onSurface: _ink,
   );
